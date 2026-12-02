@@ -137,3 +137,21 @@ grafana-record:
 	python3 scripts/record_hw07.py
 archive-hw07:
 	python3 scripts/package_hw07.py
+
+.PHONY: gateway-start gateway-build gateway-install gateway-deploy gateway-validate gateway-forward gateway-check-hw08 gateway-record-hw08
+gateway-start:
+	bash scripts/gateway.sh start
+gateway-build:
+	bash scripts/gateway.sh build
+gateway-install:
+	bash scripts/gateway.sh install-envoy
+gateway-deploy:
+	bash scripts/gateway.sh deploy
+gateway-validate:
+	bash scripts/gateway.sh validate
+gateway-forward:
+	bash scripts/gateway.sh forward
+gateway-check-hw08:
+	python3 -u scripts/check_rollouts.py
+gateway-record-hw08:
+	python3 scripts/record_hw08.py

@@ -1,0 +1,49 @@
+bash scripts/gateway.sh deploy
+namespace/taskboard-lab unchanged
+configmap/taskboard-config unchanged
+secret/taskboard-secrets configured
+service/postgres unchanged
+statefulset.apps/postgres configured
+partitioned roll out complete: 1 new pods have been updated...
+job.batch/taskboard-migrate created
+job.batch/taskboard-migrate condition met
+service/taskboard-v1 created
+service/taskboard-v2 created
+deployment.apps/taskboard-v1 created
+deployment.apps/taskboard-v2 created
+deployment.apps/taskboard-v1 restarted
+deployment.apps/taskboard-v2 restarted
+Waiting for deployment spec update to be observed...
+Waiting for deployment "taskboard-v1" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "taskboard-v1" rollout to finish: 1 old replicas are pending termination...
+deployment "taskboard-v1" successfully rolled out
+deployment "taskboard-v2" successfully rolled out
+gatewayclass.gateway.networking.k8s.io/taskboard-envoy created
+envoyproxy.gateway.envoyproxy.io/taskboard created
+gateway.gateway.networking.k8s.io/taskboard created
+httproute.gateway.networking.k8s.io/taskboard created
+gateway.gateway.networking.k8s.io/taskboard condition met
+bash scripts/gateway.sh validate
+service/taskboard-v1 unchanged (server dry run)
+service/taskboard-v2 unchanged (server dry run)
+deployment.apps/taskboard-v1 unchanged (server dry run)
+deployment.apps/taskboard-v2 unchanged (server dry run)
+service/taskboard-rolling created (server dry run)
+deployment.apps/taskboard-rolling created (server dry run)
+gatewayclass.gateway.networking.k8s.io/taskboard-envoy unchanged (server dry run)
+envoyproxy.gateway.envoyproxy.io/taskboard unchanged (server dry run)
+gateway.gateway.networking.k8s.io/taskboard unchanged (server dry run)
+httproute.gateway.networking.k8s.io/taskboard configured (server dry run)
+httproute.gateway.networking.k8s.io/taskboard configured (server dry run)
+httproute.gateway.networking.k8s.io/taskboard configured (server dry run)
+httproute.gateway.networking.k8s.io/taskboard configured (server dry run)
+httproute.gateway.networking.k8s.io/taskboard configured (server dry run)
+httproute.gateway.networking.k8s.io/taskboard configured (server dry run)
+httproute.gateway.networking.k8s.io/taskboard configured (server dry run)

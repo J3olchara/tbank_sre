@@ -1,0 +1,106 @@
+$ /Library/Developer/CommandLineTools/usr/bin/python3 -u scripts/check_rollouts.py --pause 3
+minikube profile=tbank-sre-gateway | Envoy Gateway http://127.0.0.1:18090
+$ kubectl --context tbank-sre-gateway -n taskboard-lab get gateway/taskboard deployment/taskboard-v1 deployment/taskboard-v2 service/taskboard-v1 service/taskboard-v2
+NAME                                          CLASS             ADDRESS          PROGRAMMED   AGE
+gateway.gateway.networking.k8s.io/taskboard   taskboard-envoy   10.103.168.184   True         13m
+
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/taskboard-v1   2/2     2            2           14m
+deployment.apps/taskboard-v2   2/2     2            2           14m
+
+NAME                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/taskboard-v1   ClusterIP   10.106.25.125   <none>        8080/TCP   14m
+service/taskboard-v2   ClusterIP   10.108.81.171   <none>        8080/TCP   14m
+
+=== 1. Rolling update ===
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -k deploy/k8s/gateway/rolling
+service/taskboard-rolling unchanged
+deployment.apps/taskboard-rolling configured
+$ kubectl --context tbank-sre-gateway -n taskboard-lab rollout status deployment/taskboard-rolling --timeout=120s
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "taskboard-rolling" rollout to finish: 1 old replicas are pending termination...
+deployment "taskboard-rolling" successfully rolled out
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/rolling.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=12 Accepted=True ResolvedRefs=True
+replicas=3, maxSurge=1, maxUnavailable=0, minReadySeconds=8
+rolling-before: n=12 v1=12 v2=0 errors=0 pods=3
+$ kubectl --context tbank-sre-gateway -n taskboard-lab set image deployment/taskboard-rolling taskboard=tbank-sre-taskboard:v2
+deployment.apps/taskboard-rolling image updated
++  0.1s pods/ready/available v1=3/3/3 v2=1/0/0 | HTTP v1=1 v2=0
++  3.7s pods/ready/available v1=3/3/3 v2=1/1/0 | HTTP v1=18 v2=0
++  9.7s pods/ready/available v1=2/2/2 v2=1/1/1 | HTTP v1=41 v2=5
++ 10.8s pods/ready/available v1=2/2/2 v2=2/1/1 | HTTP v1=46 v2=5
++ 12.0s pods/ready/available v1=2/2/2 v2=2/2/1 | HTTP v1=50 v2=7
++ 20.3s pods/ready/available v1=1/1/1 v2=3/2/2 | HTTP v1=68 v2=29
++ 22.7s pods/ready/available v1=1/1/1 v2=3/3/2 | HTTP v1=72 v2=37
++ 30.0s pods/ready/available v1=0/0/0 v2=3/3/3 | HTTP v1=78 v2=66
+rolling-during: n=144 v1=78 v2=66 errors=0 pods=6
+rolling-after: n=12 v1=0 v2=12 errors=0 pods=3
+
+=== 2. Blue/Green switch and rollback ===
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/v1.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=13 Accepted=True ResolvedRefs=True
+POST /api/tasks -> 201 v1 (/api/tasks/4)
+blue-before: n=12 v1=12 v2=0 errors=0 pods=2
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/v2.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=14 Accepted=True ResolvedRefs=True
+First confirmed v2 after applying route: 0.22s
+green-after-switch: n=12 v1=0 v2=12 errors=0 pods=2
+GET /api/tasks/4 -> 200 v2, same PostgreSQL row
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/v1.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=15 Accepted=True ResolvedRefs=True
+First confirmed v1 after applying route: 0.22s
+blue-after-rollback: n=12 v1=12 v2=0 errors=0 pods=2
+GET /api/tasks/4 -> 200 v1, same PostgreSQL row
+
+=== 3. Canary ramp 90/10 -> 50/50 -> 0/100 ===
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/canary-90-10.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=16 Accepted=True ResolvedRefs=True
+canary-90-10: n=120 v1=109 v2=11 errors=0 pods=4
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/canary-50-50.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=17 Accepted=True ResolvedRefs=True
+canary-50-50: n=120 v1=59 v2=61 errors=0 pods=4
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/v2.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=18 Accepted=True ResolvedRefs=True
+canary-0-100: n=40 v1=0 v2=40 errors=0 pods=2
+
+=== 4. A/B routing on X-Experiment: beta ===
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/ab.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=19 Accepted=True ResolvedRefs=True
+ab-no-header: n=12 v1=12 v2=0 errors=0 pods=2
+ab-control: n=12 v1=12 v2=0 errors=0 pods=2
+ab-beta: n=12 v1=0 v2=12 errors=0 pods=2
+
+=== 5. Shadow: mirror GET /api/tasks to v2 ===
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/shadow.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=20 Accepted=True ResolvedRefs=True
+POST /api/tasks -> 201 v1 (/api/tasks/5)
+shadow-client: n=8 v1=8 v2=0 errors=0 pods=2
+kubectl logs v1: 8 x GET /api/tasks/5 -> 200, example request.id=QTH4W3D2SHMJ7JFPPDCNAESTYR
+kubectl logs v2: 8 x GET /api/tasks/5 -> 200, example request.id=5V4PJYI53SNJZ74PRLTWYPU74L
+All 8 client request IDs match v1 stdout. v2 processed 8 mirrored requests.
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/v1.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=21 Accepted=True ResolvedRefs=True
+
+PASS: Rolling, Blue/Green, Canary, A/B, Shadow

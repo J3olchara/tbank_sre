@@ -111,3 +111,14 @@ make grafana-import-postgres grafana-export
 Дашборд Taskboard: RED, Go runtime, бизнес-метрики и отдельная группа SLA пробера.
 PostgreSQL: импортированный dashboard №9628. Источник — VictoriaMetrics.
 Для сдачи: `make grafana-record grafana-render archive-hw07`.
+
+## Домашняя работа 08 — стратегии развёртывания
+
+```bash
+make gateway-start gateway-build gateway-install gateway-deploy gateway-validate
+make gateway-forward
+# В другом терминале
+make gateway-check-hw08
+```
+
+Rolling, Blue/Green, Canary, A/B и Shadow в minikube с Envoy Gateway. [Инструкция](homework/08/README.md) · [Отчёт](homework/08/Отчёт.md)

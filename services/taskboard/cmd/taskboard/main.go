@@ -22,7 +22,8 @@ func run() error {
 	if err := level.UnmarshalText([]byte(env("LOG_LEVEL", "INFO"))); err != nil {
 		return fmt.Errorf("invalid LOG_LEVEL")
 	}
-	slog.SetDefault(logging.New(os.Stdout, level, env("SERVICE_NAME", "taskboard")))
+	version := env("APP_VERSION", "dev")
+	slog.SetDefault(logging.New(os.Stdout, level, env("SERVICE_NAME", "taskboard")).With("service.version", version))
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
 		client := &http.Client{Timeout: 4 * time.Second}
 		response, err := client.Get("http://127.0.0.1:" + env("PORT", "8080") + "/readyz")
@@ -64,7 +65,7 @@ func run() error {
 		slog.Warn("demo_behavior_enabled", "failure_every", demo.FailureEvery, "latency", demo.Latency.String())
 	}
 	handler := taskboard.NewHandlerWithDemo(db, env("STATIC_DIR", "web/dist"), metrics, demo)
-	server := &http.Server{Addr: ":" + env("PORT", "8080"), Handler: handler,
+	server := &http.Server{Addr: ":" + env("PORT", "8080"), Handler: releaseHeaders(handler, version, os.Getenv("POD_NAME")),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

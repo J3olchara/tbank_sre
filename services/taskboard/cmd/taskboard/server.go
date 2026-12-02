@@ -10,6 +10,16 @@ import (
 	"time"
 )
 
+func releaseHeaders(next http.Handler, version, pod string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-App-Version", version)
+		if pod != "" {
+			w.Header().Set("X-App-Pod", pod)
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // Bind both listeners before serving. A failed metrics bind must fail the process
 // rather than leave an apparently healthy app without its monitoring endpoint.
 func serve(ctx context.Context, servers ...*http.Server) error {

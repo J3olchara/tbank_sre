@@ -1,0 +1,13 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: taskboard
+  namespace: taskboard-lab
+spec:
+  parentRefs:
+    - name: taskboard
+      sectionName: http
+  rules:
+    - backendRefs:
+        - name: taskboard-rolling
+          port: 8080
