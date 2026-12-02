@@ -1,0 +1,21 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: taskboard
+  namespace: taskboard-lab
+spec:
+  parentRefs:
+    - name: taskboard
+      sectionName: http
+  rules:
+    - matches:
+        - headers:
+            - name: X-Experiment
+              type: Exact
+              value: beta
+      backendRefs:
+        - name: taskboard-v2
+          port: 8080
+    - backendRefs:
+        - name: taskboard-v1
+          port: 8080

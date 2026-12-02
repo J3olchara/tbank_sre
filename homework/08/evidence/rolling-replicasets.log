@@ -1,0 +1,8 @@
++  0.1s pods/ready/available v1=3/3/3 v2=1/0/0 | HTTP v1=1 v2=0
++  3.7s pods/ready/available v1=3/3/3 v2=1/1/0 | HTTP v1=18 v2=0
++  9.7s pods/ready/available v1=2/2/2 v2=1/1/1 | HTTP v1=41 v2=5
++ 10.8s pods/ready/available v1=2/2/2 v2=2/1/1 | HTTP v1=46 v2=5
++ 12.0s pods/ready/available v1=2/2/2 v2=2/2/1 | HTTP v1=50 v2=7
++ 20.3s pods/ready/available v1=1/1/1 v2=3/2/2 | HTTP v1=68 v2=29
++ 22.7s pods/ready/available v1=1/1/1 v2=3/3/2 | HTTP v1=72 v2=37
++ 30.0s pods/ready/available v1=0/0/0 v2=3/3/3 | HTTP v1=78 v2=66

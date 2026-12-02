@@ -10,7 +10,7 @@ k() { kubectl --context "$PROFILE" --namespace "$NAMESPACE" "$@"; }
 
 secret() {
   # Preserve credentials across redeployments: the PostgreSQL PVC outlives pods.
-  local credentials=homework/02/.env
+  local credentials=${K8S_CREDENTIALS:-homework/02/.env}
   if [[ ! -f "$credentials" ]]; then
     umask 077
     python3 -c 'import secrets; print("POSTGRES_PASSWORD="+secrets.token_hex(24))' > "$credentials"
@@ -55,7 +55,7 @@ case "${1:-}" in
     k delete job taskboard-migrate --ignore-not-found --wait=true
     k apply -f "$MANIFESTS/migrate.yaml"
     k wait --for=condition=complete job/taskboard-migrate --timeout=180s
-    k apply -f "$MANIFESTS/app.yaml"
+    k apply -f "$MANIFESTS/workload/app.yaml"
     k rollout restart deployment/taskboard
     k rollout status deployment/taskboard --timeout=180s
     ;;
@@ -73,7 +73,7 @@ case "${1:-}" in
     exec kubectl --context "$PROFILE" -n "$NAMESPACE" port-forward service/taskboard "${APP_PORT:-18080}:8080" --address=127.0.0.1
     ;;
   validate)
-    for manifest in namespace configmap postgres migrate app; do
+    for manifest in namespace configmap postgres migrate workload/app; do
       k apply --dry-run=server -f "$MANIFESTS/$manifest.yaml"
     done
     ;;

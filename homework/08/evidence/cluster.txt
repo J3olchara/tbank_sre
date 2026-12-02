@@ -1,0 +1,45 @@
+2026-12-01 20:59:41 MSK (UTC+0300)
+minikube version: v1.39.0
+commit: 7a9f6a841470a207de8cf4bafcccee0969d8ba10
+tbank-sre-gateway
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+
+Client Version: v1.35.0
+Kustomize Version: v5.7.1
+Server Version: v1.35.0
+NAME         	NAMESPACE           	REVISION	UPDATED                             	STATUS  	CHART               	APP VERSION
+envoy-gateway	envoy-gateway-system	2       	2026-12-01 20:58:24.310843 +0300 MSK	deployed	gateway-helm-v1.10.0	v1.10.0
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/taskboard-v1   2/2     2            2           41s
+deployment.apps/taskboard-v2   2/2     2            2           41s
+
+NAME                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/postgres       ClusterIP   None            <none>        5432/TCP   3m47s
+service/taskboard-v1   ClusterIP   10.106.25.125   <none>        8080/TCP   41s
+service/taskboard-v2   ClusterIP   10.108.81.171   <none>        8080/TCP   41s
+
+NAME                                READY   STATUS      RESTARTS   AGE
+pod/postgres-0                      2/2     Running     0          3m47s
+pod/taskboard-migrate-hl96k         0/1     Completed   0          44s
+pod/taskboard-v1-75bb6d7875-frxps   1/1     Running     0          38s
+pod/taskboard-v1-75bb6d7875-wzcrj   1/1     Running     0          41s
+pod/taskboard-v2-69b6c8cb44-k4wdm   1/1     Running     0          41s
+pod/taskboard-v2-69b6c8cb44-k5f9k   1/1     Running     0          38s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-d3921649-2dc8-4d27-98ce-11c47ee53778   1Gi        RWO            standard       <unset>                 3m47s
+
+NAME                          STATUS     COMPLETIONS   DURATION   AGE
+job.batch/taskboard-migrate   Complete   1/1           3s         44s
+
+NAME                                          CLASS             ADDRESS          PROGRAMMED   AGE
+gateway.gateway.networking.k8s.io/taskboard   taskboard-envoy   10.103.168.184   True         34s
+NAME                            IMAGE                    IMAGE_ID
+taskboard-v1-75bb6d7875-frxps   tbank-sre-taskboard:v1   docker://sha256:b6021325c5b89a74e52ea5df367aaa740fe1a0e9b5f5d1227e933544adc492f2
+taskboard-v1-75bb6d7875-wzcrj   tbank-sre-taskboard:v1   docker://sha256:b6021325c5b89a74e52ea5df367aaa740fe1a0e9b5f5d1227e933544adc492f2
+taskboard-v2-69b6c8cb44-k4wdm   tbank-sre-taskboard:v2   docker://sha256:6223dcead42389701d44be50e4013e9714628c6ace939f69cb9180951ccb1f6b
+taskboard-v2-69b6c8cb44-k5f9k   tbank-sre-taskboard:v2   docker://sha256:6223dcead42389701d44be50e4013e9714628c6ace939f69cb9180951ccb1f6b

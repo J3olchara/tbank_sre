@@ -4,9 +4,23 @@ import (
 	"context"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 )
+
+func TestReleaseHeaders(t *testing.T) {
+	handler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	})
+	for _, pod := range []string{"taskboard-v2-example", ""} {
+		response := httptest.NewRecorder()
+		releaseHeaders(handler, "v2", pod).ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/", nil))
+		if response.Code != http.StatusNoContent || response.Header().Get("X-App-Version") != "v2" || response.Header().Get("X-App-Pod") != pod {
+			t.Fatalf("unexpected status or release headers for pod %q: %d %v", pod, response.Code, response.Header())
+		}
+	}
+}
 
 func TestServeRejectsOccupiedMetricsAddress(t *testing.T) {
 	busy, err := net.Listen("tcp", "127.0.0.1:0")

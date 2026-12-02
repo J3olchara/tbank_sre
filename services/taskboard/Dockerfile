@@ -17,13 +17,14 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /taskboard-load ./cmd/t
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /taskboard-alert-inbox ./cmd/taskboard-alert-inbox
 
 FROM alpine:3.23.3
+ARG APP_VERSION=dev
 WORKDIR /srv
 COPY --from=backend /taskboard /srv/taskboard
 COPY --from=backend /taskboard-prober /srv/taskboard-prober
 COPY --from=backend /taskboard-load /srv/taskboard-load
 COPY --from=backend /taskboard-alert-inbox /srv/taskboard-alert-inbox
 COPY --from=frontend /web/dist /srv/web/dist
-ENV PORT=8080 STATIC_DIR=/srv/web/dist LOG_LEVEL=INFO
+ENV PORT=8080 STATIC_DIR=/srv/web/dist LOG_LEVEL=INFO APP_VERSION=${APP_VERSION}
 USER 10001:10001
 EXPOSE 8080 9090
 ENTRYPOINT ["/srv/taskboard"]
