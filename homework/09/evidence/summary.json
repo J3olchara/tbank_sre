@@ -1,0 +1,16 @@
+{
+  "requests": 200,
+  "weights": {
+    "taskboard-v1": 90,
+    "taskboard-v2": 10
+  },
+  "responses": {
+    "v1": 180,
+    "v2": 20
+  },
+  "percent": {
+    "v1": 90.0,
+    "v2": 10.0
+  },
+  "http_errors": 0
+}
