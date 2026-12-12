@@ -155,3 +155,7 @@ gateway-check-hw08:
 	python3 -u scripts/check_rollouts.py
 gateway-record-hw08:
 	python3 scripts/record_hw08.py
+
+.PHONY: gateway-check-hw09
+gateway-check-hw09:
+	python3 -u scripts/check_gateway_split.py

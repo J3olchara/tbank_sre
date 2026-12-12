@@ -1,0 +1,55 @@
+python3 -u scripts/check_gateway_split.py
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f artifacts/hw09/workloads.yaml
+service/taskboard-v1 unchanged
+service/taskboard-v2 unchanged
+deployment.apps/taskboard-v1 unchanged
+deployment.apps/taskboard-v2 unchanged
+$ kubectl --context tbank-sre-gateway -n taskboard-lab rollout status deployment/taskboard-v1 --timeout=120s
+deployment "taskboard-v1" successfully rolled out
+$ kubectl --context tbank-sre-gateway -n taskboard-lab rollout status deployment/taskboard-v2 --timeout=120s
+deployment "taskboard-v2" successfully rolled out
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/gateway.yaml
+gatewayclass.gateway.networking.k8s.io/taskboard-envoy unchanged
+envoyproxy.gateway.envoyproxy.io/taskboard unchanged
+gateway.gateway.networking.k8s.io/taskboard unchanged
+$ kubectl --context tbank-sre-gateway -n taskboard-lab wait --for=condition=Programmed gateway/taskboard --timeout=90s
+gateway.gateway.networking.k8s.io/taskboard condition met
+$ kubectl --context tbank-sre-gateway -n taskboard-lab apply -f deploy/k8s/gateway/routes/canary-90-10.yaml
+httproute.gateway.networking.k8s.io/taskboard configured
+HTTPRoute generation=22 Accepted=True ResolvedRefs=True
+$ kubectl --context tbank-sre-gateway -n taskboard-lab get deployment/taskboard-v1 deployment/taskboard-v2 service/taskboard-v1 service/taskboard-v2 gateway/taskboard
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/taskboard-v1   2/2     2            2           3h44m
+deployment.apps/taskboard-v2   2/2     2            2           3h44m
+
+NAME                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/taskboard-v1   ClusterIP   10.106.25.125   <none>        8080/TCP   3h44m
+service/taskboard-v2   ClusterIP   10.108.81.171   <none>        8080/TCP   3h44m
+
+NAME                                          CLASS             ADDRESS          PROGRAMMED   AGE
+gateway.gateway.networking.k8s.io/taskboard   taskboard-envoy   10.103.168.184   True         3h44m
+$ kubectl --context tbank-sre-gateway -n taskboard-lab get endpointslices -l kubernetes.io/service-name=taskboard-v1
+NAME                 ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+taskboard-v1-wmd2f   IPv4          8080    10.244.0.15,10.244.0.17   3h44m
+$ kubectl --context tbank-sre-gateway -n taskboard-lab get endpointslices -l kubernetes.io/service-name=taskboard-v2
+NAME                 ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+taskboard-v2-q64d4   IPv4          8080    10.244.0.13,10.244.0.16   3h44m
+HTTPRoute backend weights: {'taskboard-v1': 90, 'taskboard-v2': 10}
+minikube profile=tbank-sre-gateway | 200 x GET http://127.0.0.1:18090/api/tasks
+split-90-10: n=200 v1=180 v2=20 errors=0 pods=4
+{
+  "requests": 200,
+  "weights": {
+    "taskboard-v1": 90,
+    "taskboard-v2": 10
+  },
+  "responses": {
+    "v1": 180,
+    "v2": 20
+  },
+  "percent": {
+    "v1": 90.0,
+    "v2": 10.0
+  },
+  "http_errors": 0
+}

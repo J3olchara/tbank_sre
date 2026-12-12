@@ -122,3 +122,7 @@ make gateway-check-hw08
 ```
 
 Rolling, Blue/Green, Canary, A/B и Shadow в minikube с Envoy Gateway. [Инструкция](homework/08/README.md) · [Отчёт](homework/08/Отчёт.md)
+
+## Домашняя работа 09 — распределение трафика 90/10
+
+На стенде ДЗ 8 запустите `make gateway-forward` и в другом терминале `make gateway-check-hw09`. Команда применяет маршрут с весами 90/10 и записывает ответы на 200 запросов. [Манифесты, результаты и вывод](homework/09/Отчёт.md)
